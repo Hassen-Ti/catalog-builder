@@ -1,10 +1,12 @@
 # catalog-builder
 
+**English** | [Français](README.fr.md)
+
 **A Claude skill that turns "all the types of X" into one offline HTML page: a drawing and a sentence per item, with search and category filters.**
 
-![A catalog of chart types: a grid of cards, each with a drawing, under category filters and a search box](assets/catalog.png)
+![A catalog of 151 prompt injection techniques: filters, a search box, and six cards, each with a drawing, a mitigation and a link to its source](assets/catalog-en.png)
 
-*Made by the skill from one request: "make me a visual gallery of the main types of charts, like 24 of them". The page is in [`examples/`](examples/chart_types.html): download it and open it.*
+*A real run: a catalog of 102 prompt injection techniques went to 151 in 10 search rounds. These are the first cards added, translated from French. Most of the new descriptions were written from search summaries, so check the source before you rely on one.*
 
 Works on any topic: charts, UI components, design patterns, algorithms, cloud architectures, knots...
 
@@ -34,10 +36,6 @@ You get an HTML file that opens with a double click, and a numbered text index.
 
 ## Search in rounds
 
-![A French catalog of 151 prompt injection techniques, showing six of the added cards, each with a drawing, a mitigation and a link to its source](assets/rounds.png)
-
-*The first cards added by a real run, from no. 103 on: a catalog of 102 entries went to 151 in 10 rounds. Most of the new descriptions were written from search summaries, so check the source before you rely on one.*
-
 Ask for 10 rounds of 5 and it goes 10 times through the same loop: read what is already in, search from a new angle, compare, draw, add, build the page.
 
 - **A script counts the rounds and refuses a known name**, including its aliases in other languages. When a name only looks like an entry, it asks for the difference before letting it in.
@@ -46,7 +44,7 @@ Ask for 10 rounds of 5 and it goes 10 times through the same loop: read what is 
 - **The state is on disk**: an interrupted run resumes, and `5 more rounds` goes on after the end.
 - **After the last round**, the whole list is read once more for one thing under two names.
 
-Measured on one run, 10 rounds of 5 on a catalog of 102 prompt injection techniques: 50 added, 1 removed by the last reading, a source on each new card, 13 minutes, about 185,000 tokens. Every true near-duplicate was found by reading, not by the script: the script guarantees names, the comparison of meanings remains a judgment.
+Measured on the run shown above, 10 rounds of 5: 50 added, 1 removed by the last reading, a source on each new card, 13 minutes, about 185,000 tokens. Every true near-duplicate was found by reading, not by the script: the script guarantees names, the comparison of meanings remains a judgment.
 
 ## What is checked
 
