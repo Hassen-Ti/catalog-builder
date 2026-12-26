@@ -9,7 +9,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { itemsFromHtml, nameKey, looseKey, drawingWarnings, idsIn, visualProblems, externalResources, indexText } from "./lib.mjs";
+import { itemsFromHtml, matcher, nameKey, looseKey, drawingWarnings, idsIn, visualProblems, externalResources, indexText } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const w = args.indexOf("--write-index");
@@ -36,6 +36,7 @@ const subtitles = new Map();
 const drawing = new Map();
 const cats = {};
 const page = html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, "$1$2");
+const compare = matcher();
 const ids = new Map(idsIn(page).map(id => [id, "the page"]));
 const refs = [];
 
@@ -52,6 +53,9 @@ items.forEach((item, i) => {
     const loose = looseKey(name);
     if (looseNames.has(loose)) warnings.push(`${at}: almost the same name as #${looseNames.get(loose)}`);
     else looseNames.set(loose, i + 1);
+    const { same } = compare({ name, subtitle: item.subtitle || item.en, aliases: item.aliases });
+    if (same.length) warnings.push(`${at}: shares a name, subtitle or alias with "${same[0].name}"`);
+    compare.add({ name, subtitle: item.subtitle || item.en, aliases: item.aliases });
   }
 
   const sub = nameKey(item.subtitle || item.en || "");
@@ -90,7 +94,9 @@ for (const [at, id] of refs) if (!ids.has(id)) errors.push(`${at}: refers to #${
 for (const r of externalResources(page)) errors.push(`page: external resource: ${r}`);
 
 for (const [p, list] of drawing) {
-  warnings.push(`${p}: ${list.slice(0, 10).map(n => `#${n}`).join(", ")}${list.length > 10 ? ` and ${list.length - 10} more` : ""}`);
+  const runs = [];
+  for (const n of list) runs.at(-1)?.[1] === n - 1 ? (runs.at(-1)[1] = n) : runs.push([n, n]);
+  warnings.push(`${p}: ${runs.map(([a, b]) => (a === b ? `#${a}` : `#${a}-${b}`)).join(", ")}`);
 }
 const catKeys = new Map();
 for (const cat of Object.keys(cats)) {

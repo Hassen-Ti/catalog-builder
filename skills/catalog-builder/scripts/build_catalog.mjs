@@ -6,8 +6,11 @@
  *        [--index <index.txt>] [--lang en] [--title "{count} CSS layouts"] [--subtitle "..."]
  *        [--all-label "All"] [--search-label "Search..."] [--empty-label "..."]
  *
+ * The options are kept in <dir>/_build.json: later, --batches <dir> alone is enough.
+ *
  * Each .json file of <dir> is an array of {name, subtitle, cat, desc, svg | preview}.
- * Files are read in alphabetical order; the first entry with a name wins. Ids inside
+ * "aliases" (other names, array) and "source" (URL) are optional.
+ * Files are read in alphabetical order, except those that start with "_"; the first entry with a name wins. Ids inside
  * the visuals are prefixed, so that two cards never share one. Rejected entries are
  * listed. Run validate_catalog.mjs on the result.
  *
@@ -36,9 +39,15 @@ try {
 } catch (e) {
   usage(e.message);
 }
+const memory = opt.batches && path.join(opt.batches, "_build.json");
+if (memory && fs.existsSync(memory)) {
+  const kept = JSON.parse(fs.readFileSync(memory, "utf8"));
+  for (const k of ["out", "index"]) if (kept[k]) kept[k] = path.resolve(opt.batches, kept[k]);
+  opt = { ...kept, ...opt };
+}
 if (!opt.batches || !opt.topic || !opt.out) usage("--batches, --topic and --out are required");
 
-const files = fs.readdirSync(opt.batches).filter(f => f.endsWith(".json")).sort();
+const files = fs.readdirSync(opt.batches).filter(f => f.endsWith(".json") && !f.startsWith("_")).sort();
 if (!files.length) usage(`no .json file in ${opt.batches}`);
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -81,6 +90,8 @@ for (const file of files) {
     if (problems.length) return reject(problems.join("; "));
     seen.set(nameKey(it.name), it.name);
     it[kind] = prefixIds(visual, `i${items.length + 1}-`);
+    if (Array.isArray(raw.aliases) && raw.aliases.length) it.aliases = raw.aliases.map(String);
+    if (raw.source) it.source = String(raw.source);
     items.push(it);
   });
 }
@@ -114,5 +125,8 @@ const write = (file, text) => {
 };
 write(opt.out, template.replace(/\{\{([A-Z_]+)\}\}/g, (all, k) => values[k] ?? all));
 if (opt.index) write(opt.index, indexText(items));
+const { batches, ...kept } = opt;
+for (const k of ["out", "index"]) if (kept[k]) kept[k] = path.relative(path.resolve(batches), path.resolve(kept[k])).replace(/\\/g, "/");
+fs.writeFileSync(memory, JSON.stringify(kept, null, 2) + "\n", "utf8");
 console.log(`${items.length} items, ${rejected.length} rejected`);
 process.exitCode = rejected.length ? 1 : 0;

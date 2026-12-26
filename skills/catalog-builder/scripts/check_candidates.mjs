@@ -5,14 +5,14 @@
  *   node check_candidates.mjs <catalog.html|index.txt> "name 1" "name 2" ...
  *   node check_candidates.mjs <catalog.html|index.txt> --from <names.txt>
  *
- * PRESENT  same name or same subtitle
+ * PRESENT  one of the names of an entry (name, subtitle or alias)
  * REVIEW   shares its words with an entry: read both and decide
  * ABSENT   no entry looks like it. Names are compared, not meanings: a synonym or
  *          a translation that shares no word still needs a look at the index.
  * With the .html, the description of each similar entry is shown too.
  */
 import fs from "node:fs";
-import { entriesFromFile, nameKey, looseKey, words } from "./lib.mjs";
+import { entriesFromFile, matcher, nameKey } from "./lib.mjs";
 
 const [file, ...rest] = process.argv.slice(2);
 let candidates = rest;
@@ -32,20 +32,7 @@ try {
 }
 
 const show = e => `${e.name}${e.subtitle ? ` (${e.subtitle})` : ""}${e.cat ? ` — [${e.cat}]` : ""}${e.desc ? `\n        ${e.desc}` : ""}`;
-const inside = (a, b) => a.length > 0 && a.every(x => b.includes(x));
-const known = entries.map(e => ({
-  e,
-  keys: [e.name, e.subtitle, ...String(e.subtitle).split(/\s+\/\s+|,\s+/)].filter(Boolean).map(nameKey),
-  loose: [e.name, e.subtitle].filter(Boolean).map(looseKey),
-  name: words(e.name),
-  sub: words(e.subtitle),
-}));
-
-// Two words in common are a hint, unless the catalog uses them everywhere.
-const uses = new Map();
-for (const k of known) for (const x of new Set([...k.name, ...k.sub])) uses.set(x, (uses.get(x) || 0) + 1);
-const common = Math.max(3, entries.length * 0.05);
-const shared = (a, b) => a.filter(x => x.length > 2 && uses.get(x) <= common && b.includes(x)).length;
+const compare = matcher(entries);
 
 const result = { PRESENT: [], REVIEW: [], ABSENT: [] };
 const seen = new Map();
@@ -56,15 +43,9 @@ for (const c of candidates) {
     continue;
   }
   seen.set(key, c);
-  const w = words(c);
-  const same = known.filter(k => k.keys.includes(key));
-  const near = known.filter(
-    k => k.loose.includes(looseKey(c)) || inside(w, [...k.name, ...k.sub]) || inside(k.name, w) || inside(k.sub, w) ||
-      shared(w, k.name) > 1 || shared(w, k.sub) > 1 ||
-      (key.length > 3 && k.keys.some(x => x.includes(key)))
-  );
-  if (same.length) result.PRESENT.push([c, same.map(k => show(k.e))]);
-  else if (near.length) result.REVIEW.push([c, near.map(k => show(k.e))]);
+  const { same, near } = compare({ name: c });
+  if (same.length) result.PRESENT.push([c, same.map(show)]);
+  else if (near.length) result.REVIEW.push([c, near.map(show)]);
   else result.ABSENT.push([c, []]);
 }
 

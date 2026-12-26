@@ -7,9 +7,11 @@ description: >-
   algorithms, cloud architectures, knots, molecules...). Use it whenever the
   user wants a catalog, gallery, visual encyclopedia, illustrated list or cheat
   sheet of many items, asks for "all the types of X" as a page to browse, asks
-  what is missing from an existing catalog, or wants to add items to one, even
-  if they never say "catalog". Also in French: "catalogue de N...", "galerie",
-  "encyclopédie visuelle", "qu'est-ce qui manque ?". Not for a product shop, a
+  what is missing from an existing catalog, wants to add items to one, or wants a
+  number of search rounds that each add new items without duplicates ("do 10
+  rounds"), even if they never say "catalog". Also in French: "catalogue de N...",
+  "galerie", "encyclopédie visuelle", "qu'est-ce qui manque ?", "fais 10 tours de
+  recherche". Not for a product shop, a
   data dashboard or a plain text list.
 ---
 
@@ -27,6 +29,7 @@ no package.
 | `scripts/build_catalog.mjs` | merge JSON batches into the HTML page and the index |
 | `scripts/validate_catalog.mjs` | check a catalog, write its index |
 | `scripts/check_candidates.mjs` | say which names are already in a catalog |
+| `scripts/rounds.mjs` | run N search rounds: count them, refuse what is already in |
 
 Write the catalog in the user's language. If they gave no size, choose one that
 suits the topic, say it, and start: a catalog is easy to extend afterwards.
@@ -111,6 +114,72 @@ which is short, rather than the page.
 
 If the user wants a different look, or a page written by hand, start from
 `resources/template.html` and keep the `ITEMS` array, which the scripts read.
+
+## Search in rounds
+
+When the user asks for rounds ("10 rounds", "10 tours", "keep searching and adding").
+Each round searches, adds only what is new, and passes to the next. The script keeps the
+count and the list of names, because after a few rounds nobody's memory is reliable.
+
+If they gave no number of items per round, take 10, or 5 for a narrow topic. Say the
+total ("10 rounds of 5, so up to 50 new entries") and start; do not stop between rounds
+to ask.
+
+```bash
+R="<skill>/scripts/rounds.mjs"
+node "$R" start --batches <topic>_batches --rounds 10 --per-round 5
+```
+
+To go on from an existing page that has no batches folder, add `--from <catalog.html>`:
+its entries are copied into the folder. Build to a new file name, since the page is
+rebuilt with the skill's template. New drawings follow the rules of this skill.
+
+**Each round:**
+
+1. `node "$R" status --batches <dir>` prints the round, every entry already in with its
+   description, and the names set aside. Read it all the first time: it is what you must
+   not repeat. Later rounds in the same context can use `--names`.
+2. **Search from a new angle.** Repeating the same search brings the same answers. Change
+   it each round: a thin category, another kind of source (papers, standards,
+   documentation, incident reports, other catalogs), another period, another language, a
+   neighbouring field, rare cases. Use web search if you have it and keep the address of
+   the page that shows the item exists. Without it, say so to the user.
+3. **Compare by meaning.** For each find, look for the entry that does the same thing under
+   another name. The script catches names, only you can catch meanings: in a real run every
+   true near-duplicate was found by reading. If it works the same way and calls for the
+   same use (or, for a flaw, the same defence), it is a variant: `skip` it.
+4. Write the entries in a file outside the batches folder, in the usual format, plus
+   `aliases` (every other name you met, in any language: this is what catches a synonym in
+   a later round) and `source` (the address, shown on the card). Look at the drawings now,
+   since a full round closes at once. Then:
+
+   ```bash
+   node "$R" add --batches <dir> round.json
+   ```
+
+   It adds what is new and says what to do with the rest. `REFUSED`: already in. `SIMILAR`:
+   compare with the entry shown, then offer it again with `"distinct": "<the difference>"`
+   or `"skip": "<same as...>"`. `BROKEN`: fix the drawing or the field. To correct an
+   entry already added, edit its `round-NN.json`.
+5. The round closes by itself when it is full. If it is short, search once or twice more,
+   then `close --note "<why>"`. Do not fill a round with variants or doubtful items: a
+   short round is an answer, it says the topic is running out.
+6. Build and validate (after the first build, `--batches <dir>` alone is enough), so the
+   user can watch the page grow, and tell them in one line: round, number added, total.
+
+Do all the rounds asked for. Stop earlier only after two rounds in a row that add nothing,
+and say so. The state is on disk: after an interruption, `status` tells where to resume,
+and `more --rounds 5` goes on after the end.
+
+If you have subagents, a fresh one per round keeps your context small. Run them one after
+the other, since each needs the list left by the one before, and give it these steps, the
+drawing rules and the angles already used.
+
+**After the last round**, read the whole index once, looking only for two entries that are
+the same thing under two names, and check the validator's warnings about shared names. Take
+the weaker one out with `node "$R" remove --batches <dir> "<name>" --note "same as..."`,
+which remembers it, and build again; the round is not refilled. Report the entries added
+per round, the short rounds with their reason, and what this last reading removed.
 
 ## Drawing rules
 

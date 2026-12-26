@@ -28,8 +28,21 @@ Ask in any language:
 | create | `A visual catalog of 40 CSS layouts` |
 | know what is missing | `What is missing from css_layouts.html?` |
 | extend | `Add the 10 most important ones` |
+| search in rounds | `Do 10 rounds of 5 on css_layouts.html, no duplicates` |
 
 You get an HTML file that opens with a double click, and a numbered text index.
+
+## Search in rounds
+
+Ask for 10 rounds of 5 and it goes 10 times through the same loop: read what is already in, search from a new angle, compare, draw, add, build the page.
+
+- **A script counts the rounds and refuses a known name**, including its aliases in other languages. When a name only looks like an entry, it asks for the difference before letting it in.
+- **What was set aside is remembered**, so it does not come back in a later round.
+- **A round may end short**, with the reason, rather than be filled with variants.
+- **The state is on disk**: an interrupted run resumes, and `5 more rounds` goes on after the end.
+- **After the last round**, the whole list is read once more for one thing under two names.
+
+Measured on one run, 10 rounds of 5 on a catalog of 102 prompt injection techniques: 50 added, 1 removed by the last reading, a source on each new card, 13 minutes, about 185,000 tokens. Every true near-duplicate was found by reading, not by the script: the script guarantees names, the comparison of meanings remains a judgment.
 
 ## What is checked
 
@@ -50,6 +63,7 @@ The validator runs the script of the page it checks. Use it on your own catalogs
 node skills/catalog-builder/scripts/build_catalog.mjs --batches batches/ --topic "CSS layouts" --out css.html --index css.txt
 node skills/catalog-builder/scripts/validate_catalog.mjs css.html
 node skills/catalog-builder/scripts/check_candidates.mjs css.txt "Holy grail" "Masonry"
+node skills/catalog-builder/scripts/rounds.mjs start --batches batches/ --rounds 10 --per-round 5
 ```
 
 `build_catalog_workflow.py` is a parallel version for Antigravity's `run_workflow`. This version has only been tested with simulated agents.

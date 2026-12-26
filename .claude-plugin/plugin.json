@@ -1,7 +1,7 @@
 {
   "name": "catalog-builder",
-  "version": "1.0.0",
-  "description": "Builds, extends, audits and validates visual catalogs on any topic: one offline HTML page with a drawing per item, search and filters, and scripts that catch duplicates and broken drawings.",
+  "version": "1.1.0",
+  "description": "Builds, extends, audits and validates visual catalogs on any topic: one offline HTML page with a drawing per item, search and filters. Can run N search rounds that each add new items, with scripts that refuse duplicates and broken drawings.",
   "author": {
     "name": "Hassen-Ti",
     "url": "https://github.com/Hassen-Ti"

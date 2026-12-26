@@ -128,3 +128,57 @@ test("near duplicates and poor drawings are warnings, not errors", () => {
   for (const m of [/almost the same name as #1/, /"A" and "a" look the same/, /under 10px: #3/, /outside the frame: #4/, /without viewBox: #5/]) assert.match(v.out, m);
   assert.match(run("check_candidates.mjs", b.index, "tree-map").out, /1 REVIEW/);
 });
+
+test("rounds: nothing enters twice, the count is kept, short rounds need a reason", () => {
+  const dir = path.join(tmp(), "b");
+  const offer = path.join(tmp(), "new.json");
+  const r = (cmd, ...args) => run("rounds.mjs", cmd, "--batches", dir, ...args);
+  const add = (...cards) => { fs.writeFileSync(offer, JSON.stringify(cards)); return r("add", offer); };
+
+  assert.equal(r("status").code, 1);
+  assert.equal(r("start", "--rounds", "2", "--per-round", "2").code, 0);
+  assert.equal(r("start").code, 1, "a run is never overwritten");
+
+  assert.match(add(card("Treemap", { subtitle: "Mosaïque", aliases: ["Carte proportionnelle"] })).out, /1 of 2 added, 1 to find/);
+  const again = add(card("Mosaïque"), card("Carte-proportionnelle"), card("mosaique"), card("Other", { aliases: ["Treemap"] }));
+  assert.equal(again.code, 1);
+  assert.equal(again.out.match(/ = Treemap/g).length, 4, again.out);
+
+  const twice = add(card("Treemap"));
+  assert.equal(twice.code, 0);
+  assert.match(twice.out, /IGNORED, already added in this round/);
+  assert.match(add(card("Tree map")).out, /SIMILAR/);
+  assert.match(add(card("Tree map", { skip: "same thing" })).out, /SKIPPED/);
+  assert.match(add(card("Open", { svg: svg("<g>") }), card("Src", { source: "javascript:x" })).out, /BROKEN[\s\S]*unbalanced[\s\S]*web address/);
+  assert.match(r("status").out, /SET ASIDE[\s\S]*Tree map: same thing/);
+
+  const full = add(card("Gantt"), card("Gantt"), card("Sankey"));
+  assert.match(full.out, /Gantt = Gantt/);
+  assert.match(full.out, /NOT NEEDED[\s\S]*Sankey[\s\S]*Round 1 of 2 closed: 2 added, 2 entries/);
+
+  assert.equal(r("close").code, 2);
+  assert.match(r("close", "--note", "nothing left").out, /All the rounds are done/);
+  assert.equal(add(card("Late")).code, 1);
+  r("more", "--rounds", "1");
+  assert.match(add(card("Late")).out, /Round 3 of 3: 1 of 2/);
+
+  const html = path.join(dir, "..", "c.html");
+  assert.match(run("build_catalog.mjs", "--batches", dir, "--topic", "T", "--out", html).out, /3 items, 0 rejected/);
+
+  assert.equal(r("remove", "gantt").code, 2, "a removal needs a reason");
+  assert.match(r("remove", "gantt", "--note", "same as Late").out, /round-01\.json: Gantt\. 2 entries left/);
+  const status = r("status", "--names").out;
+  assert.match(status, /round 1: 1 added \(Gantt removed: same as Late\)/);
+  assert.match(status, /- Gantt: same as Late/);
+  assert.match(run("build_catalog.mjs", "--batches", dir).out, /2 items, 0 rejected/, "the options are remembered");
+});
+
+test("rounds can start from a page written by hand", () => {
+  const dir = path.join(tmp(), "b");
+  const from = page('[{ name: "Bar", en: "Column", cat: "A", desc: "d", render() { return "<svg viewBox=\'0 0 320 200\'><path/></svg>"; } }]');
+  assert.match(run("rounds.mjs", "start", "--batches", dir, "--from", from).out, /10 rounds of 10, starting from 1 entries/);
+  assert.match(run("rounds.mjs", "status", "--batches", dir).out, /- Bar \(Column\): d/);
+  const html = path.join(dir, "..", "c.html");
+  run("build_catalog.mjs", "--batches", dir, "--topic", "T", "--out", html);
+  assert.equal(run("validate_catalog.mjs", html).code, 0);
+});

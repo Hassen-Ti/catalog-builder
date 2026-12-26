@@ -25,6 +25,52 @@ export const words = s =>
 /** Two names with the same loose key are probably one thing: "Tree map", "Treemaps". */
 export const looseKey = s => words(s).join("") || nameKey(s);
 
+/**
+ * Compares a candidate {name, subtitle, aliases} with entries of the same form.
+ * same: one is a name of the other. near: they share words, or only their subtitle,
+ * and someone has to decide. add(entry) makes an entry known.
+ */
+export function matcher(entries = []) {
+  const known = [];
+  const uses = new Map();
+  const list = a => (Array.isArray(a) ? a : []).filter(Boolean);
+  const read = e => {
+    const sub = e.subtitle || "";
+    return {
+      e,
+      names: [e.name, ...list(e.aliases)].map(nameKey),
+      subs: [sub, ...sub.split(/\s+\/\s+|,\s+/)].filter(Boolean).map(nameKey),
+      loose: [e.name, sub, ...list(e.aliases)].filter(Boolean).map(looseKey),
+      name: words(e.name),
+      sub: words(sub),
+    };
+  };
+  const add = e => {
+    const k = read(e);
+    known.push(k);
+    for (const x of new Set([...k.name, ...k.sub])) uses.set(x, (uses.get(x) || 0) + 1);
+  };
+  entries.forEach(add);
+
+  const inside = (a, b) => a.length > 0 && a.every(x => b.includes(x));
+  const meet = (a, b) => a.some(x => b.includes(x));
+  const compare = candidate => {
+    const c = read(candidate);
+    // Two words in common are a hint, unless the catalog uses them everywhere.
+    const common = Math.max(3, known.length * 0.05);
+    const shared = (a, b) => a.filter(x => x.length > 2 && uses.get(x) <= common && b.includes(x)).length;
+    const same = known.filter(k => meet(c.names, k.names) || meet(c.names, k.subs) || meet(c.subs, k.names));
+    const near = known.filter(k => !same.includes(k) && (
+      meet(c.loose, k.loose) || meet(c.subs, k.subs) ||
+      inside(c.name, [...k.name, ...k.sub]) || inside(k.name, c.name) || inside(k.sub, c.name) ||
+      shared(c.name, k.name) > 1 || shared(c.name, k.sub) > 1 ||
+      (c.names[0].length > 3 && [...k.names, ...k.subs].some(x => x.includes(c.names[0])))));
+    return { same: same.map(k => k.e), near: near.map(k => k.e) };
+  };
+  compare.add = add;
+  return compare;
+}
+
 /** Returns the items of an HTML catalog, with their render() functions. */
 export function itemsFromHtml(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
@@ -47,7 +93,7 @@ export function itemsFromHtml(html) {
 export function entriesFromFile(file) {
   const text = fs.readFileSync(path.resolve(file), "utf8");
   if (/\.html?$/i.test(file)) {
-    return itemsFromHtml(text).map(i => ({ name: i.name, subtitle: i.subtitle || i.en || "", cat: i.cat || "", desc: i.desc || "" }));
+    return itemsFromHtml(text).map(i => ({ name: i.name, subtitle: i.subtitle || i.en || "", cat: i.cat || "", desc: i.desc || "", aliases: i.aliases }));
   }
   return text
     .split(/\r?\n/)
