@@ -1,0 +1,16 @@
+{
+  "name": "catalog-builder",
+  "description": "Marketplace for the catalog-builder plugin: visual catalogs on any topic, in one offline HTML page.",
+  "owner": {
+    "name": "Hassen-Ti",
+    "url": "https://github.com/Hassen-Ti"
+  },
+  "plugins": [
+    {
+      "name": "catalog-builder",
+      "source": "./",
+      "description": "Builds, extends, audits and validates visual catalogs on any topic: one offline HTML page with a drawing per item, search and filters, and scripts that catch duplicates and broken drawings.",
+      "version": "1.0.0"
+    }
+  ]
+}

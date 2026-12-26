@@ -1,0 +1,13 @@
+{
+  "name": "catalog-builder",
+  "version": "1.0.0",
+  "description": "Builds, extends, audits and validates visual catalogs on any topic: one offline HTML page with a drawing per item, search and filters, and scripts that catch duplicates and broken drawings.",
+  "author": {
+    "name": "Hassen-Ti",
+    "url": "https://github.com/Hassen-Ti"
+  },
+  "homepage": "https://github.com/Hassen-Ti/catalog-builder",
+  "repository": "https://github.com/Hassen-Ti/catalog-builder",
+  "license": "MIT",
+  "keywords": ["catalog", "gallery", "svg", "offline", "visualization", "gap-analysis"]
+}

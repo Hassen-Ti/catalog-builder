@@ -1,0 +1,130 @@
+// Run with: node --test
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { nameKey } from "../skills/catalog-builder/scripts/lib.mjs";
+
+const scripts = fileURLToPath(new URL("../skills/catalog-builder/scripts/", import.meta.url));
+const run = (name, ...args) => {
+  const r = spawnSync(process.execPath, [path.join(scripts, name), ...args], { encoding: "utf8" });
+  return { code: r.status, out: r.stdout + r.stderr };
+};
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "catalog-"));
+const svg = inner => `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const card = (name, more = {}) => ({ name, subtitle: "", cat: "A", desc: "d", svg: svg("<rect width='9' height='9'/>"), ...more });
+
+function build(batches, ...args) {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, "b"));
+  batches.forEach((b, i) => fs.writeFileSync(path.join(dir, "b", `${i}.json`), JSON.stringify(b)));
+  const html = path.join(dir, "c.html"), index = path.join(dir, "c.txt");
+  const r = run("build_catalog.mjs", "--batches", path.join(dir, "b"), "--topic", "T", "--out", html, "--index", index, ...args);
+  return { ...r, html, index };
+}
+/** Page written by hand, around one ITEMS array. */
+function page(items, { title = "T", head = "" } = {}) {
+  const file = path.join(tmp(), "c.html");
+  fs.writeFileSync(file, `<html><head><title>${title}</title>${head}</head><body><script>
+    const ITEMS = ${items};
+    const categories = [];
+    document.body.innerHTML = "";
+  </script></body></html>`);
+  return file;
+}
+
+test("names: case, accents and dashes do not count, symbols do", () => {
+  assert.equal(nameKey("Goal-Hijacking"), nameKey("goal hijacking"));
+  assert.equal(nameKey("Détour"), nameKey("DETOUR"));
+  assert.notEqual(nameKey("C++"), nameKey("C#"));
+  assert.notEqual(nameKey("A*"), nameKey("A"));
+  assert.notEqual(nameKey("=>"), nameKey("??"));
+});
+
+test("a built catalog is valid, and text is kept as text", () => {
+  const b = build([[card("Array<T> & \"co\"", { cat: "x \"y\" <z>" }), card("</script><b>", { subtitle: "$& $1" })]]);
+  assert.equal(b.code, 0, b.out);
+  const v = run("validate_catalog.mjs", b.html);
+  assert.equal(v.code, 0, v.out);
+  assert.match(fs.readFileSync(b.index, "utf8"), /02\. <\/script><b> \(\$& \$1\) — \[A\]/);
+});
+
+test("ids shared by two cards are made unique, with their references", () => {
+  const marked = card("x", { svg: svg('<defs><marker id="a"/><linearGradient id="a.b"/></defs><path data-id="a" marker-end="url(#a)" fill="url(#a.b)"/><use href="#a"/>') });
+  const b = build([[marked, { ...marked, name: "y" }]]);
+  const v = run("validate_catalog.mjs", b.html);
+  assert.equal(v.code, 0, v.out);
+  const html = fs.readFileSync(b.html, "utf8");
+  for (const s of ['id=\\"i2-a\\"', "url(#i2-a)", "url(#i2-a.b)", 'href=\\"#i2-a\\"', 'data-id=\\"a\\"']) assert.ok(html.includes(s), s);
+});
+
+test("the build rejects duplicates and broken entries, and says why", () => {
+  const b = build([[card("Bar chart")], [card("bar-chart"), card("no desc", { desc: "" }), card("open", { svg: svg("<g>") }), card("net", { svg: svg('<image href="https://x.y/z.png"/>') })]]);
+  assert.equal(b.code, 1);
+  assert.match(b.out, /1 items, 4 rejected/);
+  assert.match(b.out, /duplicate of "Bar chart"/);
+  assert.match(b.out, /missing desc/);
+  assert.match(b.out, /unbalanced tag/);
+  assert.match(b.out, /external resource/);
+});
+
+test("the validator fails on each defect", () => {
+  const item = (name, body) => `{ name: "${name}", cat: "A", desc: "d", ${body} }`;
+  const bad = {
+    "duplicate name": `[${item("Été", 'svg: "<svg><path/></svg>"')}, ${item("ete", 'svg: "<svg><path/></svg>"')}]`,
+    "undefined or NaN": `[${item("a", 'render() { return `<svg><path d="M${0 / 0} 1"/></svg>`; }')}]`,
+    "render\\(\\) threw": `[${item("a", "render() { return nope(); }")}]`,
+    "already used by": `[${item("a", `svg: '<svg><g id="k"/></svg>'`)}, ${item("b", `svg: '<svg><g id="k"/></svg>'`)}]`,
+    "does not exist": `[${item("a", `svg: '<svg><path fill="url(#gone)"/></svg>'`)}]`,
+    "no visual": `[${item("a", "x: 1")}]`,
+    "nothing is drawn": `[${item("a", 'svg: "<svg viewBox=\'0 0 320 200\'><g></g></svg>"')}]`,
+    "catalog is empty": "[]",
+  };
+  for (const [message, items] of Object.entries(bad)) {
+    const v = run("validate_catalog.mjs", page(items));
+    assert.equal(v.code, 1, `${message}: ${v.out}`);
+    assert.match(v.out, new RegExp(message));
+  }
+  const cdn = run("validate_catalog.mjs", page(`[${item("a", 'svg: "<svg><path/></svg>"')}]`, { head: '<link rel="stylesheet" href="https://x.y/z.css">' }));
+  assert.match(cdn.out, /external resource/);
+});
+
+test("the validator accepts legitimate text, and warns on a wrong count", () => {
+  const items = `[{ name: "undefined", cat: "JS", desc: "NaN too", preview: "<pre>const categories = undefined; // NaN &lt;div&gt;</pre>" }]`;
+  const v = run("validate_catalog.mjs", page(items, { title: "12 values" }));
+  assert.equal(v.code, 0, v.out);
+  assert.match(v.out, /says 12, the catalog has 1/);
+});
+
+test("candidates: same answer from the page and from the index", () => {
+  const b = build([[card("Détournement d'objectif", { subtitle: "Goal Hijacking" }), card("Bar chart"), card("C++")]]);
+  for (const file of [b.html, b.index]) {
+    const r = run("check_candidates.mjs", file, "goal-hijacking", "Stacked bar chart", "grid", "C#", "BAR CHARTS", "Goal hijacking attack");
+    const at = s => r.out.indexOf(s);
+    assert.match(r.out, /1 PRESENT, 3 REVIEW, 2 ABSENT/, r.out);
+    assert.equal(r.out.includes("\n        d"), file === b.html, "descriptions come with the page only");
+    assert.ok(at("goal-hijacking") < at("REVIEW\n") && at("\nABSENT") < at("  grid"), r.out);
+  }
+});
+
+test("candidates: articles and words used everywhere are not a match", () => {
+  const b = build([[..."abcdefgh"].map(x => card(`Injection prompt ${x}${x}${x}`)).concat(card("Filtre dans les vecteurs"))]);
+  const r = run("check_candidates.mjs", b.index, "Porte dans les règles", "Injection prompt zzz");
+  assert.match(r.out, /0 REVIEW, 2 ABSENT/, r.out);
+});
+
+test("near duplicates and poor drawings are warnings, not errors", () => {
+  const b = build([[
+    card("Treemap"), card("Tree maps", { cat: "a" }),
+    card("small", { svg: svg('<text x="20" y="20" font-size="6">x</text>') }),
+    card("outside", { svg: svg('<text x="400" y="20">x</text>') }),
+    card("no box", { svg: "<svg><path/></svg>" }),
+  ]]);
+  const v = run("validate_catalog.mjs", b.html);
+  assert.equal(v.code, 0, v.out);
+  for (const m of [/almost the same name as #1/, /"A" and "a" look the same/, /under 10px: #3/, /outside the frame: #4/, /without viewBox: #5/]) assert.match(v.out, m);
+  assert.match(run("check_candidates.mjs", b.index, "tree-map").out, /1 REVIEW/);
+});
