@@ -34,6 +34,10 @@ You get an HTML file that opens with a double click, and a numbered text index.
 
 ## Search in rounds
 
+![A French catalog of 151 prompt injection techniques, showing six of the added cards, each with a drawing, a mitigation and a link to its source](assets/rounds.png)
+
+*The first cards added by a real run, from no. 103 on: a catalog of 102 entries went to 151 in 10 rounds. Most of the new descriptions were written from search summaries, so check the source before you rely on one.*
+
 Ask for 10 rounds of 5 and it goes 10 times through the same loop: read what is already in, search from a new angle, compare, draw, add, build the page.
 
 - **A script counts the rounds and refuses a known name**, including its aliases in other languages. When a name only looks like an entry, it asks for the difference before letting it in.
