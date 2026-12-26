@@ -6,7 +6,7 @@
 
 ![A catalog of 151 prompt injection techniques: filters, a search box, and six cards, each with a drawing, a mitigation and a link to its source](assets/catalog-en.png)
 
-*A real run: a catalog of 102 prompt injection techniques went to 151 in 10 search rounds. These are the first cards added, translated from French. Most of the new descriptions were written from search summaries, so check the source before you rely on one.*
+*Made with this skill: more than 150 prompt injection techniques, no name twice. The six cards shown are translated from French.*
 
 Works on any topic: charts, UI components, design patterns, algorithms, cloud architectures, knots...
 
@@ -19,32 +19,47 @@ In Claude Code:
 /plugin install catalog-builder@catalog-builder
 ```
 
-For another tool that reads skills, copy the folder `skills/catalog-builder` into its skills folder. The scripts need Node 18 or later, and no package.
+For Antigravity, or another tool that reads skills, copy the folder `skills/catalog-builder` into its skills folder (Antigravity: `~/.gemini/config/skills/`) and start your sentence with `catalog-builder`. The scripts need Node 18 or later, and no package.
+
+**Best results so far with Antigravity**, in the author's own use; this is not a benchmark.
 
 ## Use
 
-Ask in any language:
+One sentence: a topic, a number of laps, a number of adds per lap.
 
-| You want to | Write |
-|---|---|
-| create | `A visual catalog of 40 CSS layouts` |
-| know what is missing | `What is missing from css_layouts.html?` |
-| extend | `Add the 10 most important ones` |
-| search in rounds | `Do 10 rounds of 5 on css_layouts.html, no duplicates` |
+```
+/catalog-builder:catalog-builder run a search of {topic} with [10] laps, for each lap [5] adds. Each add is distinct, no duplicates are allowed.
+```
 
-You get an HTML file that opens with a double click, and a numbered text index.
+For example:
 
-## Search in rounds
+```
+/catalog-builder:catalog-builder run a search of prompt injection techniques with 10 laps, for each lap 5 adds. Each add is distinct, no duplicates are allowed.
+```
 
-Ask for 10 rounds of 5 and it goes 10 times through the same loop: read what is already in, search from a new angle, compare, draw, add, build the page.
+You get an HTML file that opens with a double click, and a numbered text index. Run the same sentence again and it goes on from the catalog already there. Any wording or language works; without numbers of its own, a request for laps means 10 laps of 5.
 
-- **A script counts the rounds and refuses a known name**, including its aliases in other languages. When a name only looks like an entry, it asks for the difference before letting it in.
-- **What was set aside is remembered**, so it does not come back in a later round.
-- **A round may end short**, with the reason, rather than be filled with variants.
-- **The state is on disk**: an interrupted run resumes, and `5 more rounds` goes on after the end.
-- **After the last round**, the whole list is read once more for one thing under two names.
+You can also ask `What is missing from my_catalog.html?` or `Add the 10 most important ones`.
 
-Measured on the run shown above, 10 rounds of 5: 50 added, 1 removed by the last reading, a source on each new card, 13 minutes, about 185,000 tokens. Every true near-duplicate was found by reading, not by the script: the script guarantees names, the comparison of meanings remains a judgment.
+## Verify, when you want
+
+```
+/catalog-builder:catalog-builder verify the additions
+```
+
+It looks up every added entry on a real page, corrects what is wrong, and writes a verdict for each one in a file: confirmed, corrected, not confirmed, wrong or duplicate. It asks before removing anything.
+
+## What a lap does
+
+Each lap reads what is already in, looks for new items from a new angle (with or without web search, as you like), compares, draws, adds, and builds the page.
+
+- **A script counts the laps and refuses a known name**, including its aliases in other languages. When a name only looks like an entry, it asks for the difference before letting it in.
+- **What was set aside is remembered**, so it does not come back in a later lap.
+- **A lap may end short**, with the reason, rather than be filled with variants.
+- **The state is on disk**: an interrupted run resumes, and `5 more laps` goes on after the end.
+- **After the last lap**, the whole list is read once more for one thing under two names.
+
+The script guarantees names. Comparing meanings remains a judgment, made by reading.
 
 ## What is checked
 
@@ -55,7 +70,7 @@ Claude chooses the items and draws them. Scripts check what must be exact:
 - anything that would need the network;
 - whether a proposed item is already in the catalog.
 
-They do not check that a description is true, and they compare names, not meanings. Read a technical catalog before you rely on it.
+They do not check that a description is true, and they compare names, not meanings. Ask for the verification, and read a technical catalog, before you rely on it.
 
 The validator runs the script of the page it checks. Use it on your own catalogs, not on a page you do not trust.
 

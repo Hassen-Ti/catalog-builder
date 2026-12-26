@@ -6,7 +6,7 @@
 
 ![Un catalogue de 151 techniques de prompt injection : des filtres, une recherche et six cartes, chacune avec un dessin, une parade et un lien vers sa source](assets/catalog-fr.png)
 
-*Un essai réel : un catalogue de 102 techniques de prompt injection est passé à 151 en 10 tours de recherche. Voici les premières cartes ajoutées. La plupart des nouvelles descriptions viennent de résumés de recherche : vérifiez la source avant de vous y fier.*
+*Fait avec ce skill : plus de 150 techniques de prompt injection, aucun nom en double.*
 
 Il marche sur tous les sujets : graphiques, composants d'interface, patrons de conception, algorithmes, architectures cloud, nœuds marins...
 
@@ -19,24 +19,39 @@ Dans Claude Code :
 /plugin install catalog-builder@catalog-builder
 ```
 
-Pour un autre outil qui lit les skills, copiez le dossier `skills/catalog-builder` dans son dossier de skills. Les scripts demandent Node 18 ou plus, et aucun paquet.
+Pour Antigravity, ou un autre outil qui lit les skills, copiez le dossier `skills/catalog-builder` dans son dossier de skills (Antigravity : `~/.gemini/config/skills/`) et commencez votre phrase par `catalog-builder`. Les scripts demandent Node 18 ou plus, et aucun paquet.
+
+**Meilleurs résultats jusqu'ici avec Antigravity**, d'après l'usage de l'auteur ; ce n'est pas une mesure comparative.
 
 ## Utiliser
 
-Demandez dans la langue de votre choix :
+Une seule phrase : un sujet, un nombre de tours, un nombre d'ajouts par tour.
 
-| Vous voulez | Écrivez |
-|---|---|
-| créer | `Un catalogue visuel de 40 mises en page CSS` |
-| savoir ce qui manque | `Qu'est-ce qui manque dans css_layouts.html ?` |
-| compléter | `Ajoute les 10 plus importantes` |
-| chercher par tours | `Fais 10 tours de 5 sur css_layouts.html, sans doublon` |
+```
+/catalog-builder:catalog-builder lance une recherche sur {sujet} avec [10] tours, et [5] ajouts par tour. Chaque ajout est distinct, aucun doublon n'est autorisé.
+```
 
-Vous obtenez un fichier HTML qui s'ouvre d'un double-clic, et un index numéroté en texte.
+Par exemple :
 
-## Chercher par tours
+```
+/catalog-builder:catalog-builder lance une recherche sur les techniques de prompt injection avec 10 tours, et 5 ajouts par tour. Chaque ajout est distinct, aucun doublon n'est autorisé.
+```
 
-Demandez 10 tours de 5 : il refait 10 fois la même boucle. Il lit ce qui est déjà là, cherche sous un nouvel angle, compare, dessine, ajoute et reconstruit la page.
+Vous obtenez un fichier HTML qui s'ouvre d'un double-clic, et un index numéroté en texte. Relancez la même phrase et il continue à partir du catalogue déjà présent. Toutes les formulations et toutes les langues marchent ; sans chiffres, une demande de tours veut dire 10 tours de 5.
+
+Vous pouvez aussi demander `Qu'est-ce qui manque dans mon_catalogue.html ?` ou `Ajoute les 10 plus importantes`.
+
+## Vérifier, quand vous voulez
+
+```
+/catalog-builder:catalog-builder vérifie les ajouts
+```
+
+Il cherche une vraie page pour chaque entrée ajoutée, corrige ce qui est faux et écrit un verdict pour chacune dans un fichier : confirmée, corrigée, non confirmée, fausse ou en double. Il demande avant de retirer quoi que ce soit.
+
+## Ce que fait un tour
+
+Chaque tour lit ce qui est déjà là, cherche du nouveau sous un autre angle (avec ou sans recherche web, au choix), compare, dessine, ajoute et reconstruit la page.
 
 - **Un script compte les tours et refuse un nom déjà connu**, y compris ses autres noms dans d'autres langues. Si un nom ressemble seulement à une entrée, il demande la différence avant de l'accepter.
 - **Ce qui a été écarté est mémorisé**, et ne revient pas dans un tour suivant.
@@ -44,7 +59,7 @@ Demandez 10 tours de 5 : il refait 10 fois la même boucle. Il lit ce qui est d�
 - **L'état est sur le disque** : un essai interrompu reprend, et `5 tours de plus` continue après la fin.
 - **Après le dernier tour**, toute la liste est relue une fois, pour trouver une même chose sous deux noms.
 
-Mesuré sur l'essai ci-dessus, 10 tours de 5 : 50 ajouts, 1 retiré à la dernière relecture, une source sur chaque nouvelle carte, 13 minutes, environ 185 000 tokens. Tous les vrais quasi-doublons ont été trouvés à la lecture, pas par le script : le script garantit les noms, la comparaison du sens reste un jugement.
+Le script garantit les noms. Comparer le sens reste un jugement, fait à la lecture.
 
 ## Ce qui est vérifié
 
@@ -55,7 +70,7 @@ Claude choisit les éléments et les dessine. Des scripts vérifient ce qui doit
 - tout ce qui aurait besoin du réseau ;
 - si un élément proposé est déjà dans le catalogue.
 
-Ils ne vérifient pas qu'une description est vraie, et ils comparent les noms, pas le sens. Relisez un catalogue technique avant de vous y fier.
+Ils ne vérifient pas qu'une description est vraie, et ils comparent les noms, pas le sens. Demandez la vérification, et relisez un catalogue technique, avant de vous y fier.
 
 Le validateur exécute le script de la page qu'il contrôle. Utilisez-le sur vos propres catalogues, pas sur une page à laquelle vous ne faites pas confiance.
 

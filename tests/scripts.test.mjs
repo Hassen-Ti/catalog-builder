@@ -159,8 +159,8 @@ test("rounds: nothing enters twice, the count is kept, short rounds need a reaso
   assert.equal(r("close").code, 2);
   assert.match(r("close", "--note", "nothing left").out, /All the rounds are done/);
   assert.equal(add(card("Late")).code, 1);
-  r("more", "--rounds", "1");
-  assert.match(add(card("Late")).out, /Round 3 of 3: 1 of 2/);
+  r("more", "--rounds", "1", "--per-round", "4");
+  assert.match(add(card("Late")).out, /Round 3 of 3: 1 of 4/);
 
   const html = path.join(dir, "..", "c.html");
   assert.match(run("build_catalog.mjs", "--batches", dir, "--topic", "T", "--out", html).out, /3 items, 0 rejected/);
@@ -176,7 +176,7 @@ test("rounds: nothing enters twice, the count is kept, short rounds need a reaso
 test("rounds can start from a page written by hand", () => {
   const dir = path.join(tmp(), "b");
   const from = page('[{ name: "Bar", en: "Column", cat: "A", desc: "d", render() { return "<svg viewBox=\'0 0 320 200\'><path/></svg>"; } }]');
-  assert.match(run("rounds.mjs", "start", "--batches", dir, "--from", from).out, /10 rounds of 10, starting from 1 entries/);
+  assert.match(run("rounds.mjs", "start", "--batches", dir, "--from", from).out, /10 rounds of 5, starting from 1 entries/);
   assert.match(run("rounds.mjs", "status", "--batches", dir).out, /- Bar \(Column\): d/);
   const html = path.join(dir, "..", "c.html");
   run("build_catalog.mjs", "--batches", dir, "--topic", "T", "--out", html);

@@ -3,12 +3,12 @@
  * Keeps a search in rounds honest: counts the rounds, remembers every name seen, and
  * lets nothing in twice. The state is in <dir>/_rounds.json, so a run can be resumed.
  *
- *   node rounds.mjs start  --batches <dir> --rounds 10 --per-round 10 [--from <catalog.html>]
+ *   node rounds.mjs start  --batches <dir> --rounds 10 --per-round 5 [--from <catalog.html>]
  *   node rounds.mjs status --batches <dir> [--names]    what is in, what was set aside
  *   node rounds.mjs add    --batches <dir> <new.json>   offer entries to the current round
  *   node rounds.mjs close  --batches <dir> --note "why this round is short"
  *   node rounds.mjs remove --batches <dir> "<name>" --note "same as..."
- *   node rounds.mjs more   --batches <dir> --rounds 5   more rounds after the end
+ *   node rounds.mjs more   --batches <dir> --rounds 5 [--per-round 10]   go on after the end
  *
  * <new.json> is an array of {name, subtitle, aliases, cat, desc, svg | preview, source}, and:
  *   "distinct": "..."  how it differs from the similar entry the script showed
@@ -36,7 +36,7 @@ try {
   stop(e.message, 2);
 }
 if (!["start", "status", "add", "close", "remove", "more"].includes(command) || !opt.batches || (["add", "remove"].includes(command) && !file)) {
-  stop("Usage: node rounds.mjs start|status|add|close|remove|more --batches <dir> [--rounds 10] [--per-round 10] [--from <catalog.html>] [--note \"...\"] [--names] [<new.json> | <name>]", 2);
+  stop("Usage: node rounds.mjs start|status|add|close|remove|more --batches <dir> [--rounds 10] [--per-round 5] [--from <catalog.html>] [--note \"...\"] [--names] [<new.json> | <name>]", 2);
 }
 const count = (name, fallback) => {
   const n = Number(opt[name] ?? fallback);
@@ -58,7 +58,7 @@ const batchFiles = () => fs.readdirSync(dir).filter(f => f.endsWith(".json") && 
 const allEntries = () => batchFiles().flatMap(f => read(path.join(dir, f)));
 
 if (command === "start") {
-  const state = { rounds: count("rounds", 10), perRound: count("per-round", 10), closed: [], added: 0, setAside: {} };
+  const state = { rounds: count("rounds", 10), perRound: count("per-round", 5), closed: [], added: 0, setAside: {} };
   if (fs.existsSync(statePath)) stop("A run already exists in this folder. Use status to go on with it, or more to add rounds.");
   let existing = null;
   if (opt.from) {
@@ -112,8 +112,9 @@ if (command === "status") {
 
 if (command === "more") {
   state.rounds += count("rounds", 1);
+  state.perRound = count("per-round", state.perRound);
   save(statePath, state);
-  console.log(`${state.rounds} rounds in all, ${state.closed.length} done.`);
+  console.log(`${state.rounds} rounds in all, ${state.closed.length} done, up to ${state.perRound} entries in each of the next ones.`);
   process.exit(0);
 }
 
