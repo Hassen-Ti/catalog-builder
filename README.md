@@ -19,7 +19,19 @@ In Claude Code:
 /plugin install catalog-builder@catalog-builder
 ```
 
-For Antigravity, or another tool that reads skills, copy the folder `skills/catalog-builder` into its skills folder (Antigravity: `~/.gemini/config/skills/`) and start your sentence with `catalog-builder`. The scripts need Node 18 or later, and no package.
+In Antigravity, one command in a terminal:
+
+```
+npx skills add Hassen-Ti/catalog-builder -g -a antigravity
+```
+
+Then start your sentence with `/catalog-builder`. The same command installs it for other tools that read skills: replace `antigravity` with the name of yours.
+
+If you have Antigravity's `agy` command line, `agy plugin install https://github.com/Hassen-Ti/catalog-builder` is the documented way to install the repository as a plugin. It has not been tested yet.
+
+By hand, copy the folder `skills/catalog-builder` into the skills folder of your tool (Antigravity: `~/.gemini/config/skills/`).
+
+The scripts need Node 18 or later, and no package. The `npx skills` installer needs Node 22.
 
 **Best results so far with Antigravity**, in the author's own use; this is not a benchmark.
 

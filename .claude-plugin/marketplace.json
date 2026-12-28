@@ -10,7 +10,7 @@
       "name": "catalog-builder",
       "source": "./",
       "description": "Builds, extends, audits and validates visual catalogs on any topic: one offline HTML page with a drawing per item, search and filters. Runs N search laps that each add K new items, with scripts that refuse duplicates and broken drawings.",
-      "version": "1.3.0"
+      "version": "1.3.1"
     }
   ]
 }

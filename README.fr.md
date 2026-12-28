@@ -19,7 +19,19 @@ Dans Claude Code :
 /plugin install catalog-builder@catalog-builder
 ```
 
-Pour Antigravity, ou un autre outil qui lit les skills, copiez le dossier `skills/catalog-builder` dans son dossier de skills (Antigravity : `~/.gemini/config/skills/`) et commencez votre phrase par `catalog-builder`. Les scripts demandent Node 18 ou plus, et aucun paquet.
+Dans Antigravity, une commande dans un terminal :
+
+```
+npx skills add Hassen-Ti/catalog-builder -g -a antigravity
+```
+
+Commencez ensuite votre phrase par `/catalog-builder`. La même commande l'installe pour les autres outils qui lisent les skills : remplacez `antigravity` par le nom du vôtre.
+
+Si vous avez la ligne de commande `agy` d'Antigravity, `agy plugin install https://github.com/Hassen-Ti/catalog-builder` est la façon documentée d'installer le dépôt comme plugin. Elle n'a pas encore été testée.
+
+À la main, copiez le dossier `skills/catalog-builder` dans le dossier de skills de votre outil (Antigravity : `~/.gemini/config/skills/`).
+
+Les scripts demandent Node 18 ou plus, et aucun paquet. L'installeur `npx skills` demande Node 22.
 
 **Meilleurs résultats jusqu'ici avec Antigravity**, d'après l'usage de l'auteur ; ce n'est pas une mesure comparative.
 
