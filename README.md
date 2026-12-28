@@ -100,6 +100,12 @@ node skills/catalog-builder/scripts/rounds.mjs start --batches batches/ --rounds
 
 Tests: `node --test`
 
+## Data
+
+The plugin sends no data to anyone. Its scripts only read and write files in the folder you work in, they use no network, and the page they build opens offline. There is no account, no tracking and no server.
+
+When you ask for a web search, it is your assistant that searches, with its own tools and under its own settings.
+
 ## License
 
 MIT

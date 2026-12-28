@@ -100,6 +100,12 @@ node skills/catalog-builder/scripts/rounds.mjs start --batches batches/ --rounds
 
 Tests : `node --test`
 
+## Données
+
+Le plugin n'envoie aucune donnée à personne. Ses scripts ne font que lire et écrire des fichiers dans le dossier où vous travaillez, ils n'utilisent pas le réseau, et la page qu'ils construisent s'ouvre hors ligne. Il n'y a ni compte, ni suivi, ni serveur.
+
+Quand vous demandez une recherche web, c'est votre assistant qui cherche, avec ses propres outils et selon ses propres réglages.
+
 ## Licence
 
 MIT
