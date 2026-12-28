@@ -2,6 +2,8 @@
 /**
  * Keeps a search in rounds honest: counts the rounds, remembers every name seen, and
  * lets nothing in twice. The state is in <dir>/_rounds.json, so a run can be resumed.
+ * <dir>/_notes.md is the notebook: what the search found and has not used yet, written by
+ * whoever searches. start creates it and status prints it.
  *
  *   node rounds.mjs start  --batches <dir> --rounds 10 --per-round 5 [--from <catalog.html>]
  *   node rounds.mjs status --batches <dir> [--names]    what is in, what was set aside
@@ -54,6 +56,25 @@ const read = p => {
     stop(`ERROR: ${p}: ${e.message}`);
   }
 };
+const notesPath = path.join(dir, "_notes.md");
+const NOTES = `# Notebook
+
+What the search found and the catalog does not hold yet: it would be lost with your context.
+One line per candidate, completed as pages add to it, and taken out once it is added or set
+aside. The pages stay listed, so that none is opened twice.
+
+## The request, in the user's words, and what the catalog is for
+
+## Categories
+
+## Angles used, angles planned
+
+## Candidates found, not yet added
+
+## Looked at and left out, with the reason
+
+## Pages read, pages that did not open
+`;
 const batchFiles = () => fs.readdirSync(dir).filter(f => f.endsWith(".json") && !f.startsWith("_")).sort();
 const allEntries = () => batchFiles().flatMap(f => read(path.join(dir, f)));
 
@@ -77,7 +98,9 @@ if (command === "start") {
   fs.mkdirSync(dir, { recursive: true });
   if (existing) save(path.join(dir, "00-existing.json"), existing);
   save(statePath, state);
+  if (!fs.existsSync(notesPath)) fs.writeFileSync(notesPath, NOTES, "utf8");
   console.log(`${state.rounds} rounds of ${state.perRound}, starting from ${allEntries().length} entries. Round 1 is open.`);
+  console.log(`Notebook: ${notesPath}`);
   process.exit(0);
 }
 
@@ -107,6 +130,10 @@ if (command === "status") {
   }
   const aside = Object.values(state.setAside);
   if (aside.length) console.log(`\nSET ASIDE (${aside.length}), already examined:\n` + aside.map(a => `- ${a.name}: ${a.why}`).join("\n"));
+  const notes = fs.existsSync(notesPath) ? fs.readFileSync(notesPath, "utf8").trim() : "";
+  if (!notes || notes === NOTES.trim()) console.log(`\nNOTEBOOK (${notesPath}): nothing written yet. Note what you find there as you find it.`);
+  else if (opt.names) console.log(`\nNOTEBOOK (${notesPath}): ${notes.split("\n").length} lines, not shown with --names. Read it if you do not remember writing it.`);
+  else console.log(`\nNOTEBOOK (${notesPath}):\n\n${notes}`);
   process.exit(0);
 }
 

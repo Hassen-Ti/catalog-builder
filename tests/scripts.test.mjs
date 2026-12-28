@@ -182,3 +182,28 @@ test("rounds can start from a page written by hand", () => {
   run("build_catalog.mjs", "--batches", dir, "--topic", "T", "--out", html);
   assert.equal(run("validate_catalog.mjs", html).code, 0);
 });
+
+test("rounds: the notebook is created, printed by status, and never read as a batch", () => {
+  const dir = path.join(tmp(), "b");
+  const notes = path.join(dir, "_notes.md");
+  const r = (cmd, ...args) => run("rounds.mjs", cmd, "--batches", dir, ...args);
+  assert.match(r("start", "--rounds", "1", "--per-round", "1").out, /Notebook: .*_notes\.md/);
+  assert.match(r("status").out, /NOTEBOOK[^\n]*nothing written yet/);
+
+  fs.appendFileSync(notes, "- Sankey: seen on example.org, flows between stages\n");
+  assert.match(r("status").out, /NOTEBOOK \([^\n]*_notes\.md\):\n[\s\S]*- Sankey: seen on example\.org/);
+  const short = r("status", "--names").out;
+  assert.match(short, /NOTEBOOK[^\n]*not shown with --names/);
+  assert.doesNotMatch(short, /example\.org/);
+
+  const offer = path.join(tmp(), "new.json");
+  fs.writeFileSync(offer, JSON.stringify([card("Sankey")]));
+  assert.match(r("add", offer).out, /All the rounds are done/);
+  r("more", "--rounds", "1");
+  assert.match(fs.readFileSync(notes, "utf8"), /- Sankey: seen/, "more keeps what was written");
+  const html = path.join(dir, "..", "c.html");
+  assert.match(run("build_catalog.mjs", "--batches", dir, "--topic", "T", "--out", html).out, /1 items, 0 rejected/);
+
+  fs.rmSync(notes);
+  assert.match(r("status").out, /NOTEBOOK[^\n]*nothing written yet/, "a run begun before the notebook existed");
+});

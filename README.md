@@ -57,6 +57,7 @@ Each lap reads what is already in, looks for new items from a new angle (with or
 - **What was set aside is remembered**, so it does not come back in a later lap.
 - **A lap may end short**, with the reason, rather than be filled with variants.
 - **The state is on disk**: an interrupted run resumes, and `5 more laps` goes on after the end.
+- **A research notebook**: what the search finds is written to a file as it goes, so a long session that gets summarised does not lose its candidates.
 - **After the last lap**, the whole list is read once more for one thing under two names.
 
 The script guarantees names. Comparing meanings remains a judgment, made by reading.

@@ -46,7 +46,7 @@ no package.
 | `scripts/build_catalog.mjs` | merge JSON batches into the HTML page and the index |
 | `scripts/validate_catalog.mjs` | check a catalog, write its index |
 | `scripts/check_candidates.mjs` | say which names are already in a catalog |
-| `scripts/rounds.mjs` | run N search laps: count them, refuse what is already in |
+| `scripts/rounds.mjs` | run N search laps: count them, refuse what is already in, keep the notebook |
 
 Write the catalog in the user's language. If they gave no size, choose one that
 suits the topic, say it, and start: a catalog is easy to extend afterwards.
@@ -90,7 +90,8 @@ suits the topic, say it, and start: a catalog is easy to extend afterwards.
    wrong thing.
 
 Keep the batches folder and the script that wrote it, if any: they are the source, the
-HTML is rebuilt from them.
+HTML is rebuilt from them. If you read many pages before writing the batches, note what
+you find in `<topic>_batches/_notes.md` as you go, as "Keep the notebook" below explains.
 
 **Above about 40 items**, if you have subagents, give each one or two categories. Tell
 it the full category plan (so it knows what belongs to the others), its file to write,
@@ -152,11 +153,25 @@ If the folder already holds a finished run, use `more --rounds 10 --per-round 5`
 its entries are copied into the folder. Build to a new file name, since the page is
 rebuilt with the skill's template. New drawings follow the rules of this skill.
 
+**Keep the notebook.** `start` creates `<dir>/_notes.md`. The other files hold what was
+accepted; the notebook holds what is still only in your context: the request in the user's
+words and what the catalog is for, the categories, the angles used and planned, the
+candidates found and not yet added (one line each, completed as pages add to it: name,
+where you saw it, what the page says, why it may belong), what you looked at and left out,
+with the reason, and the pages read or that did not open. Write after each search or
+group of pages, before the next, not once the search is over. A long search fills the
+context, the host then summarises it, and what was not written goes with the pages you read;
+this costs most when you search widely before the first lap. Once a candidate is added or
+set aside, take its line out, and keep the pages: the notebook is what is left to use, and
+it is read again at every lap. A page that the notebook records as read counts as seen.
+
 **Each lap:**
 
 1. `node "$R" status --batches <dir>` prints the round, every entry already in with its
-   description, and the names set aside. Read it all the first time: it is what you must
-   not repeat. Later rounds in the same context can use `--names`.
+   description, the names set aside, and the notebook. Read it all the first time: it is
+   what you must not repeat. Later rounds in the same context can use `--names`. If your
+   context was summarised, or the notebook holds lines you do not remember writing, run it
+   without `--names` and go on from what it says: do not search again for what is there.
 2. **Find new items, from a new angle.** Use what you know, web search, or both: whichever
    suits the topic, and whichever the user asked for. Change the angle each lap, since the
    same one brings the same answers: a thin category, another kind of source (papers,
@@ -189,12 +204,12 @@ rebuilt with the skill's template. New drawings follow the rules of this skill.
    user can watch the page grow, and tell them in one line: round, number added, total.
 
 Do all the rounds asked for. Stop earlier only after two rounds in a row that add nothing,
-and say so. The state is on disk: after an interruption, `status` tells where to resume,
-and `more --rounds 5` goes on after the end.
+and say so. The state is on disk: after an interruption, `status` tells where to resume
+and what the notebook still holds, and `more --rounds 5` goes on after the end.
 
 If you have subagents, a fresh one per round keeps your context small. Run them one after
-the other, since each needs the list left by the one before, and give it these steps, the
-drawing rules and the angles already used.
+the other, since each needs the list left by the one before, and give it these steps and
+the drawing rules. The notebook tells it the angles already used; it adds its own lines.
 
 **After the last round**, read the whole index once, looking only for two entries that are
 the same thing under two names, and check the validator's warnings about shared names. Take

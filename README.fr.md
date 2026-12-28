@@ -57,6 +57,7 @@ Chaque tour lit ce qui est déjà là, cherche du nouveau sous un autre angle (a
 - **Ce qui a été écarté est mémorisé**, et ne revient pas dans un tour suivant.
 - **Un tour peut finir incomplet**, avec la raison, plutôt que d'être rempli de variantes.
 - **L'état est sur le disque** : un essai interrompu reprend, et `5 tours de plus` continue après la fin.
+- **Un carnet de recherche** : ce que la recherche trouve est écrit dans un fichier au fur et à mesure, donc une longue session compactée ne perd pas ses candidats.
 - **Après le dernier tour**, toute la liste est relue une fois, pour trouver une même chose sous deux noms.
 
 Le script garantit les noms. Comparer le sens reste un jugement, fait à la lecture.
