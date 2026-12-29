@@ -100,6 +100,10 @@ node skills/catalog-builder/scripts/rounds.mjs start --batches batches/ --rounds
 
 Tests : `node --test`
 
+## L'édition sans scripts
+
+[reference-edition](reference-edition/) est le même skill sans aucun programme : les règles sont écrites en pseudo-code, avec deux images du résultat. C'est l'édition soumise à l'annuaire de plugins de Claude, qui n'accepte les scripts que des organisations vérifiées. Les deux éditions écrivent les mêmes fichiers : un catalogue commencé avec l'une peut continuer avec l'autre. Avec les scripts, les contrôles sont faits par des programmes ; sans, l'assistant applique lui-même les règles.
+
 ## Données
 
 Le plugin n'envoie aucune donnée à personne. Ses scripts ne font que lire et écrire des fichiers dans le dossier où vous travaillez, ils n'utilisent pas le réseau, et la page qu'ils construisent s'ouvre hors ligne. Il n'y a ni compte, ni suivi, ni serveur.

@@ -100,6 +100,10 @@ node skills/catalog-builder/scripts/rounds.mjs start --batches batches/ --rounds
 
 Tests: `node --test`
 
+## The edition without scripts
+
+[reference-edition](reference-edition/) is the same skill with no program in it: the rules are written in pseudo-code, with two pictures of the result. It is the edition submitted to the Claude plugin directory, which takes scripts only from verified organizations. Both editions write the same files, so a catalog started with one can go on with the other. With scripts, the checks are run by programs; without, the assistant applies the rules itself.
+
 ## Data
 
 The plugin sends no data to anyone. Its scripts only read and write files in the folder you work in, they use no network, and the page they build opens offline. There is no account, no tracking and no server.

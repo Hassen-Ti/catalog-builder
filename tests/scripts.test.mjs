@@ -221,3 +221,37 @@ test("manifests: one version everywhere, and a square icon of a size the directo
   assert.equal(w, h);
   assert.ok(w >= 512 && w <= 2048 && png.length < 2 * 1024 * 1024, `${w} px, ${png.length} bytes`);
 });
+
+test("reference edition: only instructions and pictures, nothing a directory would refuse as a program", () => {
+  const root = fileURLToPath(new URL("../reference-edition/", import.meta.url));
+  const files = fs.readdirSync(root, { recursive: true }).map(String).filter(f => fs.statSync(path.join(root, f)).isFile()).map(f => f.replace(/\\/g, "/"));
+  const images = /\.(png|jpe?g|gif|webp|ico)$/i;
+  let textBytes = 0;
+  for (const f of files) {
+    const data = fs.readFileSync(path.join(root, f));
+    assert.ok(/\.(md|txt|json|ya?ml)$/i.test(f) || images.test(f) || f === "LICENSE", `${f}: a file type the directory does not take`);
+    assert.ok(data.length <= 256 * 1024, `${f}: over 256 KiB`);
+    if (images.test(f)) continue;
+    textBytes += data.length;
+    const text = data.toString("utf8");
+    assert.ok(!text.includes("\0") && !text.includes("\uFFFD"), `${f}: not plain UTF-8 text`);
+    assert.ok(!text.startsWith("#!"), `${f}: starts like a script`);
+    assert.ok(!text.includes("@"), `${f}: holds an @`);
+    // No command of a shell or an interpreter, and no picture named in code.
+    const code = [...text.matchAll(/```[\s\S]*?```|`[^`\n]*`/g)].map(m => m[0]).join("\n");
+    assert.ok(!/\b(node|npx|npm|python3?|bash|sh|curl|wget|pip|uvx)\s+\S/.test(code), `${f}: names a command`);
+    assert.ok(!images.test(code.replace(/\s/g, " ").split(" ").filter(w => images.test(w)).join(" ")), `${f}: names a picture inside code`);
+  }
+  assert.ok(textBytes <= 500 * 1024, `${textBytes} bytes of text`);
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, ".claude-plugin/plugin.json"), "utf8"));
+  const full = JSON.parse(fs.readFileSync(path.join(root, "../.claude-plugin/plugin.json"), "utf8"));
+  assert.equal(manifest.version, full.version);
+  assert.equal(manifest.name, full.name);
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8").replace(/```[\s\S]*?```/g, "");
+  assert.ok(readme.split(/\s+/).length >= 40);
+  // Every picture and reference the instructions point to is there.
+  for (const md of files.filter(f => f.endsWith(".md"))) {
+    const text = fs.readFileSync(path.join(root, md), "utf8");
+    for (const [, target] of text.matchAll(/\]\((?!https?:)([^)#]+)\)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(md), target)), `${md} points to ${target}`);
+  }
+});
