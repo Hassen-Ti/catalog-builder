@@ -75,24 +75,8 @@ catalog started with one can go on with the other.
 1. **Plan the categories.** 3 to 12 that do not overlap, with a number of items for
    each. Categories settled first are what keeps batches from repeating each other.
 2. **Write the batches**, one JSON file per category in the batches folder,
-   named so that they sort in the order you want (`01-basics.json`, `02-...`):
-
-   ```json
-   [{
-     "name": "Bar chart",
-     "subtitle": "Column chart",
-     "cat": "Comparison",
-     "desc": "Compares values between categories; start the axis at zero.",
-     "svg": "<svg viewBox=\"0 0 320 200\" xmlns=\"http://www.w3.org/2000/svg\">...</svg>"
-   }]
-   ```
-
-   `name`, `subtitle`, `cat` and `desc` are plain text. `subtitle` is a real alias, the
-   English name or the formula; leave it empty rather than write a loose synonym. Keep
-   `desc` under about 150 characters and fit it to the purpose of the page (a page that
-   helps choose says when to pick the item and when not to). For things better shown
-   than drawn (code, HTML), give `preview`, an HTML fragment, in place of `svg`; escape
-   code as `&lt;div&gt;` inside `<pre>`.
+   named so that they sort in the order you want (`01-basics.json`, `02-...`), in the
+   batch format shown under this list.
 3. **Check every entry and build the page**, as rules 4 and 6 say. List every entry
    you rejected and why, fix it in its batch and build again; do not leave one out
    silently, the user would get fewer items than announced.
@@ -101,6 +85,25 @@ catalog started with one can go on with the other.
    render the drawings to an image with what is installed and look at that; with
    neither, tell the user it was not looked at. Rules cannot see a label that
    overflows or a drawing that shows the wrong thing.
+
+The batch format:
+
+```json
+[{
+  "name": "Bar chart",
+  "subtitle": "Column chart",
+  "cat": "Comparison",
+  "desc": "Compares values between categories; start the axis at zero.",
+  "svg": "<svg viewBox=\"0 0 320 200\" xmlns=\"http://www.w3.org/2000/svg\">...</svg>"
+}]
+```
+
+`name`, `subtitle`, `cat` and `desc` are plain text. `subtitle` is a real alias, the
+English name or the formula; leave it empty rather than write a loose synonym. Keep
+`desc` under about 150 characters and fit it to the purpose of the page (a page that
+helps choose says when to pick the item and when not to). For things better shown
+than drawn (code, HTML), give `preview`, an HTML fragment, in place of `svg`; escape
+code as `&lt;div&gt;` inside `<pre>`.
 
 Keep the batches folder: it is the source, the page is rebuilt from it. If you read
 many pages before writing the batches, note what you find in the notebook as you go,
@@ -201,9 +204,9 @@ two reference files and the drawing rules. The notebook tells it the angles alre
 it adds its own lines.
 
 **After the last round**, read the whole list once, with the descriptions and the aliases,
-looking only for two entries that are the same thing under two names. Take the weaker one out as REMOVE says in rule 5, which
-remembers it, and build again; the round is not refilled. Report the entries added per
-round, the short rounds with their reason, and what this last reading removed. Say how
+looking only for two entries that are the same thing under two names. Take the weaker one
+out as REMOVE says in rule 5, which remembers it, and build again; the round is not
+refilled. Report the entries added per round, the short rounds with their reason, and what this last reading removed. Say how
 many entries have a source, that the facts have not been verified, and that they can ask:
 "verify the additions".
 

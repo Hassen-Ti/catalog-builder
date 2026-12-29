@@ -229,7 +229,7 @@ test("reference edition: only instructions and pictures, nothing a directory wou
   let textBytes = 0;
   for (const f of files) {
     const data = fs.readFileSync(path.join(root, f));
-    assert.ok(/\.(md|txt|json|ya?ml)$/i.test(f) || images.test(f) || f === "LICENSE", `${f}: a file type the directory does not take`);
+    assert.ok(/\.(md|txt|json|ya?ml)$/i.test(f) || images.test(f), `${f}: a file type the directory does not take`);
     assert.ok(data.length <= 256 * 1024, `${f}: over 256 KiB`);
     if (images.test(f)) continue;
     textBytes += data.length;
