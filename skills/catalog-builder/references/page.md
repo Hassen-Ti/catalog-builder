@@ -94,8 +94,7 @@ GRID
 ```
 
 The names matter: the data is a list called `ITEMS`, each item has `name`, `subtitle`,
-`cat`, `desc`, one of `svg` or `preview`, and optionally `aliases` and `source`. The
-edition with scripts reads the same page.
+`cat`, `desc`, one of `svg` or `preview`, and optionally `aliases` and `source`.
 
 ## When you add to a page
 
