@@ -10,7 +10,7 @@
       "name": "catalog-builder",
       "source": "./",
       "description": "Turn any topic into a visual catalog: one offline HTML page with a drawing and a sentence per item, plus search and category filters. Ask for 10 search laps of 5 adds and it keeps growing, skipping what is already in.",
-      "version": "2.0.1"
+      "version": "1.0.0"
     }
   ]
 }
