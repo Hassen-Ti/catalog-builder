@@ -1,8 +1,28 @@
 {
   "name": "catalog-builder",
   "displayName": "Catalog Builder",
-  "version": "2.0.0",
-  "description": "Turn \"all the types of X\" into one offline HTML page: a drawing and a sentence per item, with search and filters. Search laps add new items, without duplicates.",
-  "author": { "name": "Hassen-Ti", "url": "https://github.com/Hassen-Ti" },
-  "license": "MIT"
+  "version": "2.0.1",
+  "description": "Turn any topic into a visual catalog: one offline HTML page with a drawing and a sentence per item, plus search and category filters. Ask for 10 search laps of 5 adds and it keeps growing, skipping what is already in.",
+  "author": {
+    "name": "Hassen-Ti",
+    "url": "https://github.com/Hassen-Ti"
+  },
+  "homepage": "https://github.com/Hassen-Ti/catalog-builder",
+  "repository": "https://github.com/Hassen-Ti/catalog-builder",
+  "license": "MIT",
+  "keywords": [
+    "catalog",
+    "gallery",
+    "cheat-sheet",
+    "encyclopedia",
+    "visualization",
+    "diagrams",
+    "svg",
+    "research",
+    "offline"
+  ],
+  "documentationUrl": "https://github.com/Hassen-Ti/catalog-builder#use-it",
+  "supportUrl": "https://github.com/Hassen-Ti/catalog-builder/issues",
+  "privacyPolicyUrl": "https://github.com/Hassen-Ti/catalog-builder#data",
+  "termsOfServiceUrl": "https://github.com/Hassen-Ti/catalog-builder/blob/main/LICENSE"
 }

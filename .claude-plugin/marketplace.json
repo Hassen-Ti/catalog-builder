@@ -9,8 +9,8 @@
     {
       "name": "catalog-builder",
       "source": "./",
-      "description": "Turn \"all the types of X\" into one offline HTML page: a drawing and a sentence per item, with search and filters. Search laps add new items, without duplicates.",
-      "version": "2.0.0"
+      "description": "Turn any topic into a visual catalog: one offline HTML page with a drawing and a sentence per item, plus search and category filters. Ask for 10 search laps of 5 adds and it keeps growing, skipping what is already in.",
+      "version": "2.0.1"
     }
   ]
 }
