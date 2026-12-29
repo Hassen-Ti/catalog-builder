@@ -23,8 +23,8 @@ a numbered text index of its entries.
 
 This skill ships no program. What must be exact (duplicates, broken drawings,
 counts) is written as rules in pseudo-code in [the rules](references/rules.md), and
-the page is described in [the page](references/page.md), with two pictures of the
-result. You apply the rules; nothing applies them for you. So:
+the page is described in [the page](references/page.md). You apply the rules;
+nothing applies them for you. So:
 
 - **If you can run code**, write your own small helper from the rules, once, in the
   language you like, keep it in the batches folder under a name that starts with an

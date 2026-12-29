@@ -1,12 +1,7 @@
 # The page
 
 One HTML file, with its style and its script inside it, that opens with a double click
-and never calls the network. You write it yourself from this description; the two
-pictures show what it must look like.
-
-![A finished catalog: title, subtitle, category filters, search box and a grid of cards](page.png)
-
-![One card: number, category, name, subtitle, drawing, description and source](card.png)
+and never calls the network. You write it yourself from this description.
 
 ## What the page shows
 
